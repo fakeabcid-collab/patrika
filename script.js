@@ -113,6 +113,12 @@
       // Trigger scroll reveals for visible hero/top elements
       initScrollReveals();
 
+      // Show auto-scroll control & begin gentle guided reading tour
+      showAutoScrollButton();
+      if (!prefersReducedMotion) {
+        startAutoScroll(0);
+      }
+
       // Secondary gentle blossom shower as full card settles in
       window.setTimeout(() => {
         if (!prefersReducedMotion) createFlowerBurst();
@@ -123,6 +129,8 @@
   function replayOpening() {
     if (!openingScreen) return;
     isOpening = false;
+    stopAutoScroll(true);
+    hideAutoScrollButton();
     if (document.activeElement && typeof document.activeElement.blur === 'function') {
       document.activeElement.blur();
     }
@@ -504,7 +512,7 @@
     shareBtn.addEventListener('click', async () => {
       const shareData = {
         title: 'शुभविवाह सोहळा | सौरभ ❤️ मंगल',
-        text: 'चि. सौरभ सयाजी घुले आणि चि. सौ. कां. मंगल काळू कटाडे यांचा शुभविवाह सोहळा — सोमवार, २१ डिसेंबर २०२६, सकाळी ११:०० वाजता, श्री देवगड देवस्थान येथे. लग्नपत्रिका पाहण्यासाठी येथे क्लिक करा:',
+        text: 'चि. सौरभ सयाजी घुले आणि चि. सौ. कां. मंगल काळू कातडे यांचा शुभविवाह सोहळा — सोमवार, २१ डिसेंबर २०२६, सकाळी ११:०० वाजता, श्री देवगड देवस्थान येथे. लग्नपत्रिका पाहण्यासाठी येथे क्लिक करा:',
         url: window.location.href,
       };
 
@@ -526,5 +534,203 @@
       }
     });
   }
+  /* -------------------------------------------------------------------
+     7. GUIDED AUTO-SCROLL (PAUSES FOR NATURAL READING TIME PER SECTION)
+        Automatically glides down section by section after opening the
+        patrika; immediately pauses if the visitor scrolls or taps.
+     ------------------------------------------------------------------- */
+  const autoScrollToggle = document.getElementById('autoScrollToggle');
+  const autoScrollIcon = document.getElementById('autoScrollIcon');
+
+  // Ordered sections with natural Marathi reading pause (ms)
+  const AUTO_SCROLL_STOPS = [
+    { selector: '.hero-strip', readMs: 3600 },
+    { selector: '#invitationCardSection', readMs: 9500 },
+    { selector: '#couplePhotoSection', readMs: 5500 },
+    { selector: '#countdownSection', readMs: 4500 },
+    { selector: '#venueSection', readMs: 6000 },
+    { selector: '#blessingsSection', readMs: 0 }, // Final destination
+  ];
+
+  let autoScrollRunning = false;
+  let autoScrollTimer = null;
+  let autoScrollRaf = null;
+  let currentStopIdx = 0;
+  let isProgrammaticScroll = false;
+
+  function updateAutoScrollUI() {
+    if (!autoScrollToggle) return;
+    autoScrollToggle.classList.toggle('is-active', autoScrollRunning);
+    autoScrollToggle.setAttribute('aria-pressed', String(autoScrollRunning));
+    if (autoScrollIcon) {
+      autoScrollIcon.textContent = autoScrollRunning ? '⏸' : '▶';
+    }
+  }
+
+  function showAutoScrollButton() {
+    if (!autoScrollToggle) return;
+    autoScrollToggle.classList.remove('hidden');
+    updateAutoScrollUI();
+  }
+
+  function hideAutoScrollButton() {
+    if (!autoScrollToggle) return;
+    autoScrollToggle.classList.add('hidden');
+  }
+
+  function cancelAutoScrollMotion() {
+    if (autoScrollTimer) {
+      window.clearTimeout(autoScrollTimer);
+      autoScrollTimer = null;
+    }
+    if (autoScrollRaf) {
+      window.cancelAnimationFrame(autoScrollRaf);
+      autoScrollRaf = null;
+    }
+    isProgrammaticScroll = false;
+  }
+
+  function stopAutoScroll(resetIndex = false) {
+    autoScrollRunning = false;
+    cancelAutoScrollMotion();
+    if (resetIndex) currentStopIdx = 0;
+    updateAutoScrollUI();
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function getStopTargetY(el) {
+    const rect = el.getBoundingClientRect();
+    const docY = rect.top + window.scrollY;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    // Keep tall sections aligned cleanly near the top; center shorter ones slightly
+    if (rect.height > window.innerHeight * 0.9) {
+      return Math.min(maxScroll, Math.max(0, docY - 8));
+    }
+    const centered = docY - (window.innerHeight - rect.height) * 0.35;
+    return Math.min(maxScroll, Math.max(0, centered));
+  }
+
+  function smoothScrollTo(targetY, durationMs, onComplete) {
+    const startY = window.scrollY;
+    const distance = targetY - startY;
+    if (Math.abs(distance) < 4) {
+      if (onComplete) onComplete();
+      return;
+    }
+    const startTime = performance.now();
+    isProgrammaticScroll = true;
+
+    function step(now) {
+      if (!autoScrollRunning) {
+        isProgrammaticScroll = false;
+        return;
+      }
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      const eased = easeInOutCubic(progress);
+      window.scrollTo(0, startY + distance * eased);
+
+      if (progress < 1) {
+        autoScrollRaf = window.requestAnimationFrame(step);
+      } else {
+        autoScrollRaf = null;
+        isProgrammaticScroll = false;
+        if (onComplete) onComplete();
+      }
+    }
+
+    autoScrollRaf = window.requestAnimationFrame(step);
+  }
+
+  function scheduleNextStop(stopIdx) {
+    if (!autoScrollRunning) return;
+    if (stopIdx >= AUTO_SCROLL_STOPS.length - 1) {
+      // Reached final blessings section — stop gracefully
+      stopAutoScroll(false);
+      return;
+    }
+
+    const readMs = AUTO_SCROLL_STOPS[stopIdx].readMs;
+    autoScrollTimer = window.setTimeout(() => {
+      if (!autoScrollRunning) return;
+      const nextIdx = stopIdx + 1;
+      const nextEl = document.querySelector(AUTO_SCROLL_STOPS[nextIdx].selector);
+      if (!nextEl) {
+        stopAutoScroll(false);
+        return;
+      }
+      currentStopIdx = nextIdx;
+      const targetY = getStopTargetY(nextEl);
+      smoothScrollTo(targetY, 1650, () => {
+        scheduleNextStop(nextIdx);
+      });
+    }, readMs);
+  }
+
+  function findNearestStopIndex() {
+    const midY = window.scrollY + window.innerHeight * 0.35;
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    AUTO_SCROLL_STOPS.forEach((stop, idx) => {
+      const el = document.querySelector(stop.selector);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const dist = Math.abs(top - midY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = idx;
+      }
+    });
+    return bestIdx;
+  }
+
+  function startAutoScroll(fromIdx) {
+    cancelAutoScrollMotion();
+    autoScrollRunning = true;
+    currentStopIdx = typeof fromIdx === 'number' ? fromIdx : findNearestStopIndex();
+    if (currentStopIdx >= AUTO_SCROLL_STOPS.length - 1) {
+      // If user hits play at the bottom, restart gently from the invitation card
+      currentStopIdx = 0;
+      const topEl = document.querySelector(AUTO_SCROLL_STOPS[0].selector);
+      updateAutoScrollUI();
+      smoothScrollTo(topEl ? getStopTargetY(topEl) : 0, 1400, () => scheduleNextStop(0));
+      return;
+    }
+    updateAutoScrollUI();
+    scheduleNextStop(currentStopIdx);
+  }
+
+  if (autoScrollToggle) {
+    autoScrollToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (autoScrollRunning) {
+        stopAutoScroll(false);
+      } else {
+        startAutoScroll();
+      }
+    });
+  }
+
+  // Pause auto-scroll gracefully if the visitor scrolls/interacts manually
+  function handleManualInteraction(e) {
+    if (!autoScrollRunning) return;
+    if (e && e.target && autoScrollToggle && autoScrollToggle.contains(e.target)) return;
+    if (e && e.target && musicToggle && musicToggle.contains(e.target)) return;
+    if (!isProgrammaticScroll || (e && (e.type === 'wheel' || e.type === 'touchstart'))) {
+      stopAutoScroll(false);
+    }
+  }
+
+  window.addEventListener('wheel', handleManualInteraction, { passive: true });
+  window.addEventListener('touchstart', handleManualInteraction, { passive: true });
+  window.addEventListener('keydown', (e) => {
+    if (!autoScrollRunning) return;
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) {
+      stopAutoScroll(false);
+    }
+  });
 })();
 

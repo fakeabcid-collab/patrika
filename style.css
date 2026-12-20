@@ -231,6 +231,55 @@ img {
   animation: musicPulse 2s ease-out infinite;
 }
 
+/* =====================================================================
+   FLOATING AUTO-SCROLL CONTROL (TOP-LEFT, SHOWN AFTER OPENING)
+   ===================================================================== */
+.autoscroll-toggle {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  left: max(1rem, env(safe-area-inset-left));
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold);
+  background: rgba(74, 7, 16, 0.88);
+  color: var(--gold-light);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(247, 227, 155, 0.15) inset;
+  transition: transform 0.25s ease, background 0.25s ease, opacity 0.4s ease;
+}
+
+.autoscroll-toggle:hover {
+  transform: translateY(-2px);
+  background: rgba(101, 13, 25, 0.96);
+}
+
+.autoscroll-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(247, 227, 155, 0.45);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.autoscroll-toggle.is-active .autoscroll-dot {
+  background: #F7E39B;
+  box-shadow: 0 0 10px rgba(247, 227, 155, 0.95);
+  animation: autoDotPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes autoDotPulse {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.35); opacity: 1; }
+}
+
 @keyframes musicPulse {
   0% { transform: scale(1); opacity: 0.7; }
   100% { transform: scale(1.22); opacity: 0; }
@@ -2115,9 +2164,16 @@ body:not(.patrika-locked) .main-invitation {
   }
 
   .music-toggle {
-    padding: 0.55rem;
-    top: 0.7rem;
-    right: 0.7rem;
+    padding: 0.5rem;
+    top: 0.65rem;
+    right: 0.65rem;
+  }
+
+  .autoscroll-toggle {
+    padding: 0.42rem 0.68rem;
+    font-size: 0.78rem;
+    top: 0.65rem;
+    left: 0.65rem;
   }
 }
 

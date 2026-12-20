@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>शुभविवाह सोहळा | चि. सौरभ आणि चि. सौ. कां. मंगल</title>
-  <meta name="description" content="चि. सौरभ सयाजी घुले आणि चि. सौ. कां. मंगल काळू कटाडे यांचा शुभविवाह सोहळा — सोमवार, २१ डिसेंबर २०२६, सकाळी ११:०० वाजता, श्री देवगड देवस्थान येथे. आपली उपस्थिती हीच आमच्यासाठी अनमोल भेट!" />
+  <meta name="description" content="चि. सौरभ सयाजी घुले आणि चि. सौ. कां. मंगल काळू कातडे यांचा शुभविवाह सोहळा — सोमवार, २१ डिसेंबर २०२६, सकाळी ११:०० वाजता, श्री देवगड देवस्थान येथे. आपली उपस्थिती हीच आमच्यासाठी अनमोल भेट!" />
   <meta name="theme-color" content="#650D19" />
 
   <!-- Open Graph / WhatsApp Sharing Preview -->
@@ -120,6 +120,13 @@
 
   <!-- Celebratory Burst Layer (Triggered when opening the Patrika) -->
   <div id="burstLayer" class="burst-layer" aria-hidden="true"></div>
+
+  <!-- Auto-Scroll Guide Control (Visible after opening the patrika) -->
+  <button id="autoScrollToggle" class="autoscroll-toggle hidden" type="button" aria-label="ऑटो स्क्रोल चालू किंवा बंद करा" aria-pressed="false" title="ऑटो स्क्रोल चालू/थांबवा">
+    <span class="autoscroll-dot" aria-hidden="true"></span>
+    <span id="autoScrollIcon" aria-hidden="true">⏸</span>
+    <span class="autoscroll-label">ऑटो स्क्रोल</span>
+  </button>
 
   <!-- Background Music Control (Default OFF, No Autoplay) -->
   <button id="musicToggle" class="music-toggle" type="button" aria-label="संगीत चालू किंवा बंद करा" aria-pressed="false"
@@ -414,7 +421,7 @@
 
             <div class="name-block bride-block">
               <span class="role-badge">वधू</span>
-              <p class="person-name">चि. सौ. कां. मंगल काळू कटाडे</p>
+              <p class="person-name">चि. सौ. कां. मंगल काळू कातडे</p>
             </div>
           </div>
 
@@ -659,7 +666,7 @@
 
           <div class="hosts-block">
             <p class="hosts-label">सस्नेह निमंत्रक</p>
-            <p class="hosts-names">घुले परिवार आणि कटाडे परिवार</p>
+            <p class="hosts-names">घुले परिवार आणि कातडे परिवार</p>
           </div>
 
           <div class="shubhamangal-banner">
