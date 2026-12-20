@@ -1,5 +1,5 @@
 /* =====================================================================
-   डिजिटल लग्नपत्रिका — सौरभ आणि मंगळ
+   डिजिटल लग्नपत्रिका — सौरभ आणि मंगल
    Royal Maharashtrian Wedding Invitation Stylesheet
    ===================================================================== */
 
@@ -1701,35 +1701,63 @@ body:not(.patrika-locked) .main-invitation {
 
 .venue-banner-wrap {
   position: relative;
-  aspect-ratio: 16 / 9;
+  min-height: clamp(300px, 70vw, 460px);
+  display: grid;
+  place-items: center;
+  padding: clamp(2.6rem, 8vw, 3.1rem) clamp(1.3rem, 5vw, 2.2rem) clamp(3.3rem, 7vw, 3.8rem);
   overflow: hidden;
   background: var(--maroon);
 }
 
-.venue-banner-img {
-  width: 100%;
-  height: 100%;
+.venue-banner-bg {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
   object-fit: cover;
-  transition: transform 1.4s var(--ease-royal);
+  filter: blur(18px) brightness(0.45) saturate(1.15);
+  transform: scale(1.06);
+  pointer-events: none;
 }
 
-.venue-card:hover .venue-banner-img {
-  transform: scale(1.04);
+.venue-photo-frame {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 460px);
+  border-radius: 16px;
+  padding: 5px;
+  background: linear-gradient(145deg, #F8E39A, #D4AF37, #9E7314, #F1D376);
+  box-shadow: 0 18px 42px rgba(20, 2, 5, 0.55);
+}
+
+.venue-real-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 506 / 486;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  transition: transform 1.2s var(--ease-royal);
+}
+
+.venue-card:hover .venue-real-img {
+  transform: scale(1.025);
 }
 
 .venue-banner-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(74, 7, 16, 0.14) 0%, transparent 45%, rgba(255, 250, 240, 0.96) 100%);
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(74, 7, 16, 0.25) 0%, rgba(74, 7, 16, 0.12) 55%, rgba(255, 250, 240, 0.96) 100%);
 }
 
 .venue-pin-float {
   position: absolute;
   left: 50%;
-  bottom: 14px;
+  bottom: 10px;
   transform: translateX(-50%);
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   display: grid;
   place-items: center;
   z-index: 3;

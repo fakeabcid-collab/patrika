@@ -1,5 +1,5 @@
 /* =====================================================================
-   डिजिटल लग्नपत्रिका — सौरभ आणि मंगळ
+   डिजिटल लग्नपत्रिका — सौरभ आणि मंगल
    Interactive Animations, 3D Patrika Opening, Countdown & Audio
    ===================================================================== */
 
@@ -343,7 +343,7 @@
   /* -------------------------------------------------------------------
      4. LIVE WEDDING COUNTDOWN (TARGET: 21 DECEMBER 2026, LOCAL TIME)
      ------------------------------------------------------------------- */
-  const targetTime = new Date(2026, 11, 21, 0, 0, 0).getTime(); // Month is 0-indexed (11 = December)
+  const targetTime = new Date(2026, 11, 21, 11, 0, 0).getTime(); // 21 Dec 2026, 11:00 AM local time
   const countdownGrid = document.getElementById('countdownGrid');
   const countdownComplete = document.getElementById('countdownComplete');
   const cdDays = document.getElementById('cdDays');
@@ -503,8 +503,8 @@
   if (shareBtn) {
     shareBtn.addEventListener('click', async () => {
       const shareData = {
-        title: 'शुभविवाह सोहळा | सौरभ ❤️ मंगळ',
-        text: 'चि. सौरभ सयाजी घुले आणि चि. सौ. कां. मंगळ काळू कटाडे यांचा शुभविवाह सोहळा — सोमवार, २१ डिसेंबर २०२६ रोजी, श्री देवगड देवस्थान येथे. लग्नपत्रिका पाहण्यासाठी येथे क्लिक करा:',
+        title: 'शुभविवाह सोहळा | सौरभ ❤️ मंगल',
+        text: 'चि. सौरभ सयाजी घुले आणि चि. सौ. कां. मंगल काळू कटाडे यांचा शुभविवाह सोहळा — सोमवार, २१ डिसेंबर २०२६, सकाळी ११:०० वाजता, श्री देवगड देवस्थान येथे. लग्नपत्रिका पाहण्यासाठी येथे क्लिक करा:',
         url: window.location.href,
       };
 
