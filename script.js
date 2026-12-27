@@ -349,9 +349,9 @@
   }
 
   /* -------------------------------------------------------------------
-     4. LIVE WEDDING COUNTDOWN (TARGET: 21 DECEMBER 2026, LOCAL TIME)
+     4. LIVE WEDDING COUNTDOWN (TARGET: 31 DECEMBER 2026, 12:30 PM LOCAL)
      ------------------------------------------------------------------- */
-  const targetTime = new Date(2026, 11, 21, 11, 0, 0).getTime(); // 21 Dec 2026, 11:00 AM local time
+  const targetTime = new Date(2026, 11, 31, 12, 30, 0).getTime(); // 31 Dec 2026, 12:30 PM local time
   const countdownGrid = document.getElementById('countdownGrid');
   const countdownComplete = document.getElementById('countdownComplete');
   const cdDays = document.getElementById('cdDays');
@@ -512,7 +512,7 @@
     shareBtn.addEventListener('click', async () => {
       const shareData = {
         title: 'शुभविवाह सोहळा | सौरभ ❤️ मंगल',
-        text: 'चि. सौरभ सयाजी घुले आणि चि. सौ. कां. मंगल काळू कातडे यांचा शुभविवाह सोहळा — सोमवार, २१ डिसेंबर २०२६, सकाळी ११:०० वाजता, श्री देवगड देवस्थान येथे. लग्नपत्रिका पाहण्यासाठी येथे क्लिक करा:',
+        text: 'चि. सौरभ सयाजी घुले आणि चि. सौ. कां. मंगल काळू कातडे यांचा शुभविवाह सोहळा — गुरुवार, ३१ डिसेंबर २०२६ (मार्गशीर्ष वद्य अष्टमी, शके १९४८), दुपारी १२:३० वाजता, श्री देवगड देवस्थान येथे. लग्नपत्रिका पाहण्यासाठी येथे क्लिक करा:',
         url: window.location.href,
       };
 

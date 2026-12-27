@@ -770,14 +770,22 @@ img {
 }
 
 .opening-date-chip {
-  margin: 0.55rem 0 1.25rem;
+  margin: 0.55rem 0 0.25rem;
   padding: 0.28rem 1rem;
   border-radius: 999px;
   border: 1px solid rgba(247, 227, 155, 0.5);
   background: rgba(59, 4, 11, 0.55);
   font-family: var(--font-serif);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   color: var(--gold-light);
+}
+
+.opening-tithi {
+  margin: 0 0 1.05rem;
+  font-family: var(--font-serif);
+  font-size: 0.86rem;
+  color: rgba(255, 245, 229, 0.88);
+  letter-spacing: 0.01em;
 }
 
 /* Glowing Royal Open Button */
@@ -1073,9 +1081,17 @@ body:not(.patrika-locked) .main-invitation {
 .hero-date-line {
   margin: 0.7rem 0 0;
   font-family: var(--font-serif);
-  font-size: clamp(1rem, 3.2vw, 1.2rem);
+  font-size: clamp(0.98rem, 3.1vw, 1.18rem);
   color: var(--cream);
   opacity: 0.94;
+}
+
+.hero-tithi-line {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(0.9rem, 2.8vw, 1.05rem);
+  color: var(--gold-light);
+  opacity: 0.92;
 }
 
 .scroll-cue {
@@ -1486,7 +1502,22 @@ body:not(.patrika-locked) .main-invitation {
   background: linear-gradient(135deg, #650D19 0%, #8B1524 52%, #650D19 100%);
   border: 1.5px solid var(--gold);
   box-shadow: 0 8px 22px rgba(101, 13, 25, 0.25);
-  margin-bottom: 1.35rem;
+  margin-bottom: 0.7rem;
+}
+
+.event-tithi {
+  margin: 0 auto 1.35rem;
+  max-width: 540px;
+  padding: 0 0.6rem;
+  font-family: var(--font-serif);
+  font-size: clamp(0.96rem, 3vw, 1.12rem);
+  color: var(--maroon);
+  line-height: 1.65;
+}
+
+.event-tithi strong {
+  color: var(--royal-red);
+  font-weight: 700;
 }
 
 .ribbon-flourish {
