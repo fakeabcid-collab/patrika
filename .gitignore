@@ -1,0 +1,3 @@
+# Keep large raw source audio (>100MB GitHub limit) local only;
+# website serves the trimmed 2.75MB assets/music/wedding-music.mp3 (starting at 2:00)
+assets/music/Most Beautiful Indian Wedding Classical Instrumental*.mp3

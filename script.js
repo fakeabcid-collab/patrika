@@ -94,6 +94,9 @@
     if (isOpening || !openingScreen) return;
     isOpening = true;
 
+    // 0. Automatically start wedding music on the very first user tap
+    startMusicAutomatically();
+
     // 1. Trigger celebratory flower & blossom shower burst
     createFlowerBurst();
     petalBoostUntil = performance.now() + 3600;
@@ -113,11 +116,9 @@
       // Trigger scroll reveals for visible hero/top elements
       initScrollReveals();
 
-      // Show auto-scroll control & begin gentle guided reading tour
+      // Show auto-scroll control & begin automatic guided tour through every section
       showAutoScrollButton();
-      if (!prefersReducedMotion) {
-        startAutoScroll(0);
-      }
+      startAutoScroll(0);
 
       // Secondary gentle blossom shower as full card settles in
       window.setTimeout(() => {
@@ -145,7 +146,18 @@
   }
 
   if (openPatrikaBtn) {
-    openPatrikaBtn.addEventListener('click', openPatrika);
+    openPatrikaBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPatrika();
+    });
+  }
+  // Allow tapping anywhere on the closed patrika cover (easier for village/elder guests!)
+  if (openingScreen) {
+    openingScreen.addEventListener('click', (e) => {
+      if (isOpening) return;
+      if (musicToggle && musicToggle.contains(e.target)) return;
+      openPatrika();
+    });
   }
   if (replayOpeningBtn) {
     replayOpeningBtn.addEventListener('click', replayOpening);
@@ -387,120 +399,80 @@
   countdownInterval = window.setInterval(updateCountdown, 1000);
 
   /* -------------------------------------------------------------------
-     5. OPTIONAL BACKGROUND MUSIC (DEFAULT OFF, NO AUTOPLAY)
-        Uses assets/music/shehnai.mp3 if present; otherwise plays a soft
-        original royalty-free tanpura + bansuri-inspired ambient drone
-        synthesized directly via Web Audio API.
+     5. AUTOMATIC WEDDING MUSIC (assets/music/wedding-music.mp3)
+        Trimmed directly from 2:00 so zero intro/description plays.
+        Starts automatically on the very first tap (opening the patrika)
+        and also attempts autoplay on load if the browser permits it.
+        User can mute/unmute anytime via the top-right button.
      ------------------------------------------------------------------- */
   const musicToggle = document.getElementById('musicToggle');
+  const bgAudio = document.getElementById('bgAudio');
   let isMusicPlaying = false;
-  let audioCtx = null;
-  let synthNodes = null;
-  let melodyTimer = null;
+  let userManuallyMuted = false;
 
-  function startOriginalAmbientMelody() {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-
-    audioCtx = audioCtx || new AudioContextClass();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-
-    const masterGain = audioCtx.createGain();
-    masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-    masterGain.gain.exponentialRampToValueAtTime(0.11, audioCtx.currentTime + 1.2);
-    masterGain.connect(audioCtx.destination);
-
-    // Warm Indian classical Raag Yaman-inspired tanpura drone (Sa - Pa - Sa)
-    const droneFreqs = [130.81, 196.0, 261.63]; // C3, G3, C4
-    const drones = droneFreqs.map((freq, idx) => {
-      const osc = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
-
-      osc.type = idx === 1 ? 'triangle' : 'sine';
-      osc.frequency.value = freq;
-      filter.type = 'lowpass';
-      filter.frequency.value = 540;
-      gain.gain.value = idx === 0 ? 0.34 : 0.16;
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(masterGain);
-      osc.start();
-      return osc;
-    });
-
-    // Gentle auspicious bansuri/chime notes (Raag Yaman pentatonic feel)
-    const notes = [261.63, 293.66, 329.63, 369.99, 392.0, 440.0, 493.88, 523.25];
-    const phrase = [0, 2, 4, 3, 2, 1, 0, 4, 6, 7, 6, 4, 2, 3, 2, 1];
-    let step = 0;
-
-    function playSoftNote() {
-      if (!audioCtx || !isMusicPlaying) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const filter = audioCtx.createBiquadFilter();
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(notes[phrase[step % phrase.length]], now);
-      filter.type = 'lowpass';
-      filter.frequency.value = 1100;
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.14, now + 0.38);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(masterGain);
-      osc.start(now);
-      osc.stop(now + 2.2);
-      step += 1;
-    }
-
-    playSoftNote();
-    melodyTimer = window.setInterval(playSoftNote, 2000);
-    synthNodes = { masterGain, drones };
+  function updateMusicUI(playing) {
+    isMusicPlaying = playing;
+    if (!musicToggle) return;
+    musicToggle.classList.toggle('is-playing', playing);
+    musicToggle.setAttribute('aria-pressed', String(playing));
   }
 
-  function stopOriginalAmbientMelody() {
-    if (melodyTimer) {
-      clearInterval(melodyTimer);
-      melodyTimer = null;
+  function playWeddingTrack() {
+    if (!bgAudio) return;
+    bgAudio.volume = 0.72;
+    const playPromise = bgAudio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          updateMusicUI(true);
+        })
+        .catch(() => {
+          // Browser blocked autoplay before user gesture; will start cleanly on first tap
+          updateMusicUI(false);
+        });
+    } else {
+      updateMusicUI(true);
     }
-    if (synthNodes && audioCtx) {
-      const now = audioCtx.currentTime;
-      try {
-        synthNodes.masterGain.gain.cancelScheduledValues(now);
-        synthNodes.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
-        window.setTimeout(() => {
-          if (synthNodes) {
-            synthNodes.drones.forEach((o) => {
-              try { o.stop(); } catch (_) {}
-            });
-            synthNodes = null;
-          }
-        }, 500);
-      } catch (_) {
-        synthNodes = null;
-      }
+  }
+
+  function startMusicAutomatically() {
+    if (userManuallyMuted) return;
+    if (bgAudio && bgAudio.paused) {
+      playWeddingTrack();
     }
   }
 
   if (musicToggle) {
-    musicToggle.addEventListener('click', () => {
-      isMusicPlaying = !isMusicPlaying;
-      musicToggle.classList.toggle('is-playing', isMusicPlaying);
-      musicToggle.setAttribute('aria-pressed', String(isMusicPlaying));
-
+    musicToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (isMusicPlaying) {
-        startOriginalAmbientMelody();
+        userManuallyMuted = true;
+        if (bgAudio) bgAudio.pause();
+        updateMusicUI(false);
       } else {
-        stopOriginalAmbientMelody();
+        userManuallyMuted = false;
+        playWeddingTrack();
       }
     });
   }
+
+  // Politely try autoplay on initial load (works on permissive desktop browsers; silent fallback on mobile)
+  window.addEventListener('load', () => {
+    if (!userManuallyMuted) playWeddingTrack();
+  });
+
+  // Unlock audio on any first user interaction anywhere on the page if not yet playing
+  ['pointerdown', 'keydown'].forEach((evt) => {
+    window.addEventListener(
+      evt,
+      (e) => {
+        if (userManuallyMuted || isMusicPlaying) return;
+        if (musicToggle && musicToggle.contains(e.target)) return;
+        startMusicAutomatically();
+      },
+      { passive: true }
+    );
+  });
 
   /* -------------------------------------------------------------------
      6. WHATSAPP-FRIENDLY SHARE / COPY LINK ACTION
@@ -620,6 +592,11 @@
       if (onComplete) onComplete();
       return;
     }
+    if (prefersReducedMotion) {
+      window.scrollTo(0, targetY);
+      if (onComplete) onComplete();
+      return;
+    }
     const startTime = performance.now();
     isProgrammaticScroll = true;
 
@@ -714,21 +691,57 @@
     });
   }
 
-  // Pause auto-scroll gracefully if the visitor scrolls/interacts manually
-  function handleManualInteraction(e) {
-    if (!autoScrollRunning) return;
-    if (e && e.target && autoScrollToggle && autoScrollToggle.contains(e.target)) return;
-    if (e && e.target && musicToggle && musicToggle.contains(e.target)) return;
-    if (!isProgrammaticScroll || (e && (e.type === 'wheel' || e.type === 'touchstart'))) {
-      stopAutoScroll(false);
-    }
+  // Pause auto-scroll ONLY on deliberate manual scroll/drag (NOT accidental thumb taps!)
+  let touchStartY = null;
+
+  function isControlTarget(target) {
+    return (
+      (autoScrollToggle && autoScrollToggle.contains(target)) ||
+      (musicToggle && musicToggle.contains(target))
+    );
   }
 
-  window.addEventListener('wheel', handleManualInteraction, { passive: true });
-  window.addEventListener('touchstart', handleManualInteraction, { passive: true });
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (!autoScrollRunning || isControlTarget(e.target)) return;
+      if (Math.abs(e.deltaY) > 15) stopAutoScroll(false);
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches && e.touches.length === 1) {
+        touchStartY = e.touches[0].clientY;
+      }
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!autoScrollRunning || touchStartY === null || isControlTarget(e.target)) return;
+      if (e.touches && e.touches.length === 1) {
+        const dy = Math.abs(e.touches[0].clientY - touchStartY);
+        if (dy > 45) {
+          stopAutoScroll(false);
+          touchStartY = null;
+        }
+      }
+    },
+    { passive: true }
+  );
+
+  window.addEventListener('touchend', () => {
+    touchStartY = null;
+  }, { passive: true });
+
   window.addEventListener('keydown', (e) => {
     if (!autoScrollRunning) return;
-    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) {
       stopAutoScroll(false);
     }
   });

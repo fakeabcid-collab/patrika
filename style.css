@@ -298,6 +298,7 @@ img {
   background:
     radial-gradient(ellipse at 50% 42%, rgba(163, 27, 45, 0.78) 0%, rgba(101, 13, 25, 0.96) 58%, #3B040B 100%);
   overflow: hidden;
+  cursor: pointer;
   transition: opacity 0.95s var(--ease-royal), visibility 0.95s ease;
 }
 
